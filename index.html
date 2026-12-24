@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fulgurite</title>
+    
+<script type="module">
+import init, * as bindings from './fulgurite-web-946dc1c08d3fc512.js';
+const wasm = await init({ module_or_path: './fulgurite-web-2f0ad78bc1f30a8f_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+    <!-- TinyEMU, its firmware and the RISC-V kernel, from tinyemu/web/build.sh -->
+    
+    <script src="emulator/tinyemu.js"></script>
+    <style>
+        :root {
+            --bg: #f4f1ea;
+            --fg: #1d1b18;
+            --muted: #6b665d;
+            --accent: #b4561c;
+            --screen-bg: #16140f;
+            --screen-fg: #e8e2d4;
+            --border: #d8d2c4;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f0e0b;
+                --fg: #e8e2d4;
+                --muted: #9a9384;
+                --accent: #e08a4c;
+                --border: #2c2922;
+            }
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            color: var(--fg);
+            font: 15px/1.4 system-ui, sans-serif;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 20px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: 0.02em; }
+        .modes { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .modes button {
+            border: 0;
+            padding: 6px 12px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+        }
+        .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+        .note { color: var(--muted); font-size: 13px; }
+        main {
+            flex: 1;
+            min-height: 0;
+            margin: 16px;
+            border-radius: 8px;
+            background: var(--screen-bg);
+            outline: none;
+        }
+        main:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+        pre {
+            height: 100%;
+            margin: 0;
+            padding: 12px 14px;
+            overflow: auto;
+            color: var(--screen-fg);
+            font: 14px/1.35 ui-monospace, "JetBrains Mono", Menlo, monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .hidden { display: none; }
+        .cursor { background: var(--screen-fg); color: var(--screen-bg); }
+        main:not(:focus) .cursor { background: transparent; outline: 1px solid var(--screen-fg); }
+    </style>
+<link rel="modulepreload" href="./fulgurite-web-946dc1c08d3fc512.js" crossorigin="anonymous" integrity="sha384-cFYZSs/s2VJZ6nk3KPnoV1fkWNLcTUXAUrbcQP8APNB91TT5jtnODkN1c/Z28Ef2"><link rel="preload" href="./fulgurite-web-2f0ad78bc1f30a8f_bg.wasm" crossorigin="anonymous" integrity="sha384-diTY/XGHna7VY+jw3DSIWSXgHtn7OyPdeWMw0+MuNVLGQOGD1BJXq6iYtkz+FQRP" as="fetch" type="application/wasm"></head>
+<body>
+    <header>
+        <h1>Fulgurite</h1>
+        <div class="modes" role="group" aria-label="How Fulgurite runs">
+            <button id="show-hosted" aria-pressed="true"
+                title="The kernel compiled to wasm, with the page as its machine">Hosted (wasm)</button>
+            <button id="show-emulated" aria-pressed="false"
+                title="The real RISC-V kernel, booted by BBL in TinyEMU">RISC-V (TinyEMU)</button>
+        </div>
+        <span class="note">Shell: <span id="shell"></span>. Esc interrupts.</span>
+    </header>
+    <main id="screens" tabindex="0" aria-label="Console">
+        <pre id="hosted"></pre>
+        <pre id="emulated" class="hidden"></pre>
+    </main>
+</body>
+</html>
